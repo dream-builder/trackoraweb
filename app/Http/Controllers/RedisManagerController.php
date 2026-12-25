@@ -13,7 +13,7 @@ class RedisManagerController extends Controller
      */
     public function setUserLocation(Request $request)
     {
-        
+        var_dump($request);
 
         $request->validate([
             'user_id'   => 'required|integer',
@@ -60,7 +60,7 @@ class RedisManagerController extends Controller
 
         if (!Redis::exists($key)) {
             return response()->json([
-                'message' => 'No location found for this user'
+                'message' => 'No location found for this user1'
             ], 404);
         }
 

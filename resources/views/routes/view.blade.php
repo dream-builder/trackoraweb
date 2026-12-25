@@ -8,6 +8,7 @@
         $source = json_decode($routes[0]->source_latlng);
         $destination = json_decode($routes[0]->destination_latlng);
         $way_points = html_entity_decode($routes[0]->route_waypoints);
+        
         ?>
 
         <script>

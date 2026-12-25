@@ -41,7 +41,7 @@
                                         <th>Name</th>
                                         <th>Email</th>
                                         <th>Phone</th>
-                                        <th>Guardian</th>
+                                        <th>Address</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
@@ -51,19 +51,19 @@
 
                                     @if (sizeof($students) > 0)
                                         @foreach ($students as $student)
-                                            <tr class="align-middle">
+                                            <tr class="align-middle" id="student-row-{{ $student->id }}">
                                                 <td>{{ $student->id }}</td>
                                                 <td>{{ $student->first_name }} {{ $student->last_name }}</td>
                                                 <td> {{ $student->email }}</td>
                                                 <td>{{ $student->phone_number }}</td>
-                                                <td>Gurdian</td>
+                                                <td>{{ $student->address }}</td>
                                                 <td>
-                                                    <a href="#" class="text-info" title="Detail"><i
-                                                            class="bi bi-eye-fill"></i></a>
-                                                    <a href="#" class="text-primary" title="Edit"><i
-                                                            class="bi bi-pencil-square"></i></a>
-                                                    <a href="#" class="text-danger" title="Remove"><i
-                                                            class="bi bi-trash-fill"></i></a>
+                                                    {{-- <a href="#" class="text-info" title="Detail"><i
+                                                            class="bi bi-eye-fill"></i></a> --}}
+                                                    <a href="/student/edit/{{ $student->id }}" class="text-primary"
+                                                        title="Edit"><i class="bi bi-pencil-square"></i></a>
+                                                    <a href="#" class="text-danger remove-student" title="Remove"
+                                                        data-id="{{ $student->id }}"><i class="bi bi-trash-fill"></i></a>
 
                                                 </td>
                                             </tr>
@@ -102,257 +102,106 @@
         }
 
 
-        document.getElementById('student-reg').addEventListener('submit', function(e) {
+        // document.getElementById('student-reg').addEventListener('submit', function(e) {
 
-            e.preventDefault(); // prevent actual submit
-            const form = this;
-            const formData = new FormData(form);
-            const token = $('input[name="_token"]').val();
-            const isValid = validateBootstrapForm('student-reg');
-
-
-
-            if (isValid) {
-                $("#loading").css('visibility', 'visible');
-                $.ajax({
-                    url: '/student/add_new',
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': token
-                    },
-                    data: formData,
-                    processData: false,
-                    contentType: false,
-                    success: function(data) {
-                        const messageBox = $('#responseMessage');
-
-                        if (data.status === 'success') {
-
-
-                            $("#loading").css('visibility', 'hidden');
-
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Success',
-                                text: data.message,
-                                timer: 2500,
-                                showConfirmButton: false,
-                            });
+        //     e.preventDefault(); // prevent actual submit
+        //     const form = this;
+        //     const formData = new FormData(form);
+        //     const token = $('input[name="_token"]').val();
+        //     const isValid = validateBootstrapForm('student-reg');
 
 
 
-                            //messageBox.html(`<p style="color: green;">${}</p>`);
-                            form.reset();
-                        } else {
-                            $("#loading").css('visibility', 'hidden');
-                            alert(data.message);
-                        }
-                    },
-                    error: function(xhr) {
-                        $("#loading").css('visibility', 'hidden');
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error',
-                            text: xhr.responseText,
-                        });
-                    }
-                });
-            } else {
-                console.log('Form is not valid');
-            }
-        });
+        //     if (isValid) {
+        //         $("#loading").css('visibility', 'visible');
+        //         $.ajax({
+        //             url: '/student/add_new',
+        //             method: 'POST',
+        //             headers: {
+        //                 'X-CSRF-TOKEN': token
+        //             },
+        //             data: formData,
+        //             processData: false,
+        //             contentType: false,
+        //             success: function(data) {
+        //                 const messageBox = $('#responseMessage');
+
+        //                 if (data.status === 'success') {
 
 
-        // $('#student-reg').on('submit', function(e) {
-        //     e.preventDefault();
+        //                     $("#loading").css('visibility', 'hidden');
 
-        //     // Fetch all the forms we want to apply custom Bootstrap validation styles to
-        //     const forms = document.querySelectorAll('.needs-validation');
-
-        //     // Loop over them and prevent submission
-        //     Array.from(forms).forEach((form) => {
-        //         form.addEventListener(
-        //             'submit',
-        //             async (event) => {
-        //                     event.preventDefault(); // Always prevent default first
-
-        //                     if (!form.checkValidity()) {
-        //                         event.stopPropagation();
-        //                         form.classList.add('was-validated');
-        //                         return; // Exit if form is invalid
-        //                     }
-
-        //                     form.classList.add('was-validated');
-
-        //                 },
-        //                 false,
-        //         );
-        //     });
+        //                     Swal.fire({
+        //                         icon: 'success',
+        //                         title: 'Success',
+        //                         text: data.message,
+        //                         timer: 2500,
+        //                         showConfirmButton: false,
+        //                     });
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        // const form = this;
-        // const formData = new FormData(form);
-        // const token = $('input[name="_token"]').val();
-
-        // $("#loading").css('visibility', 'visible');
-
-
-        // $.ajax({
-        // url: '/student/add_new',
-        // method: 'POST',
-        // headers: {
-        //     'X-CSRF-TOKEN': token
-        // },
-        // data: formData,
-        // processData: false,
-        // contentType: false,
-        // success: function(data) {
-        //     const messageBox = $('#responseMessage');
-
-        //     if (data.status === 'success') {
-
-
-        //         $("#loading").css('visibility', 'hidden');
-
-        //         Swal.fire({
-        //             icon: 'success',
-        //             title: 'Success',
-        //             text: data.message,
-        //             timer: 2500,
-        //             showConfirmButton: false,
+        //                     //messageBox.html(`<p style="color: green;">${}</p>`);
+        //                     form.reset();
+        //                 } else {
+        //                     $("#loading").css('visibility', 'hidden');
+        //                     alert(data.message);
+        //                 }
+        //             },
+        //             error: function(xhr) {
+        //                 $("#loading").css('visibility', 'hidden');
+        //                 Swal.fire({
+        //                     icon: 'error',
+        //                     title: 'Error',
+        //                     text: xhr.responseText,
+        //                 });
+        //             }
         //         });
-
-
-
-        //         //messageBox.html(`<p style="color: green;">${}</p>`);
-        //         form.reset();
         //     } else {
-        //         $("#loading").css('visibility', 'hidden');
-        //         alert(data.message);
+        //         console.log('Form is not valid');
         //     }
-        // },
-        // error: function(xhr) {
-        //     $("#loading").css('visibility', 'hidden');
-        //     Swal.fire({
-        //         icon: 'error',
-        //         title: 'Error',
-        //         text: xhr.responseText,
-        //     });
-        // }
-        // });
         // });
     </script>
 
-    {{-- <script>
-        @if (session('success'))
+    <script>
+        $(".remove-student").on("click", function() {
+            studentId = $(this).data("id");
+
+
             Swal.fire({
-                icon: 'success',
-                title: 'Success',
-                text: "{{ session('success') }}",
-                timer: 2500,
-                showConfirmButton: false,
-            });
-        @endif
+                title: "Are you sure?",
+                text: "Do you want to remove this student?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes",
+                cancelButtonText: "No"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $("#loading").css('visibility', 'visible');
+                    $.ajax({
+                        url: '/student/' + studentId,
+                        type: 'DELETE',
+                        data: {
+                            _token: "{{ csrf_token() }}"
+                        },
+                        success: function(response) {
 
-        @if (session('error'))
-            Swal.fire({
-                icon: 'error',
-                title: 'Error',
-                text: "{{ session('error') }}",
-            });
-        @endif
-    </script> --}}
-    <!--end::JavaScript-->
-
-
-    {{-- <script>
-        document.getElementById('student-reg').addEventListener('submit', async function(e) {
-            e.preventDefault();
-
-            const form = e.target;
-            const formData = new FormData(form);
-            const token = document.querySelector('input[name="_token"]').value;
-
-
-            // Example starter JavaScript for disabling form submissions if there are invalid fields
-            (() => {
-                'use strict';
-
-                // Fetch all the forms we want to apply custom Bootstrap validation styles to
-                const forms = document.querySelectorAll('.needs-validation');
-
-                // Loop over them and prevent submission
-                Array.from(forms).forEach((form) => {
-                    form.addEventListener(
-                        'submit',
-                        async (event) => {
-                                event.preventDefault(); // Always prevent default first
-
-                                if (!form.checkValidity()) {
-                                    event.stopPropagation();
-                                    form.classList.add('was-validated');
-                                    return; // Exit if form is invalid
-                                }
-
-                                form.classList.add('was-validated');
-
-                            },
-                            false,
-                    );
-                });
-            })();
-
-
-
-            //const form = this;
-
-            $.ajax({
-                url: '/student/add_new',
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': token
-                },
-                data: formData,
-                processData: false,
-                contentType: false,
-                success: function(data) {
-                    const messageBox = $('#responseMessage');
-
-                    if (data.status === 'success') {
-                        messageBox.html(`<p style="color: green;">${data.message}</p>`);
-                        form.reset();
-                    } else {
-                        alert(data.message);
-                    }
-                },
-                error: function(xhr) {
-                    alert('Wrong');
-                    // Optional: log error details
-                    // console.error(xhr.responseText);
+                            // Remove row from table (optional)
+                            //$('#driver-row-' + driverId).remove();
+                            $("#loading").css('visibility', 'hidden');
+                            $('#student-row-' + studentId).slideUp(400, function() {
+                                $(this).remove();
+                            });
+                        },
+                        error: function(xhr) {
+                            alert('Something went wrong!');
+                            console.log(xhr.responseText);
+                            $("#loading").css('visibility', 'hidden');
+                        }
+                    });
                 }
             });
 
-
-
-
-
-
         });
-    </script> --}}
+    </script>
 @endsection

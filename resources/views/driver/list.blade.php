@@ -54,38 +54,43 @@
 
                                     @if (isset($drivers) && count($drivers) > 0)
                                         @foreach ($drivers as $driver)
-                                            <tr class="align-middle">
+                                            <tr class="align-middle" id="driver-row-{{ $driver->id }}">
                                                 <td>{{ $driver->id }}</td>
                                                 <td>{{ $driver->name }}</td>
                                                 <td>{{ $driver->age }}</td>
                                                 <td>{{ Str::ucfirst($driver->gender) }}</td>
                                                 <td> {{ $driver->license_no }}</td>
                                                 <td>{{ $driver->phone }}</td>
-                                                <td>@php
+                                                <td id="assign-area-{{ $driver->id }}">@php
                                                     $routes = $driver->routes ? explode(',', $driver->routes) : [];
                                                 @endphp
 
 
                                                     @foreach ($routes as $route)
-                                                        <span class="badge rounded-pill bg-info text-dark">
+                                                        <span class="custom-badge route assign-{{ $driver->id }}"
+                                                            data-name="{{ $route }}" id=""
+                                                            data-driver_id="{{ $driver->id }}">
                                                             {{ trim($route) }}
+                                                            <i class="fas fa-times badge-close"></i>
                                                         </span>
                                                     @endforeach
                                                 </td>
 
                                                 <td>
-                                                    <button type="button" class="btn btn-default"
-                                                        data-driver_id="{{ $driver->id }}" data-bus_id=""
-                                                        data-driver_name="{{ $driver->name }}">
-                                                        <i class="bi bi-send-plus-fill"></i>
+                                                    <button type="button" class="btn btn-info btn-sm assign"
+                                                        title="Assign Route" data-driver_id="{{ $driver->id }}"
+                                                        data-bus_id="" data-driver_name="{{ $driver->name }}">
+                                                        <i class="bi bi-send-plus" style="color: white"></i>
                                                     </button>
 
-                                                    <a href="#" class="text-info" title="Detail"><i
-                                                            class="bi bi-eye-fill"></i></a>
-                                                    <a href="#" class="text-primary" title="Edit"><i
+                                                    <a href="/driver/edit/{{ $driver->id }}"
+                                                        class="btn btn-primary btn-sm" title="Edit"
+                                                        data-driver-id="{{ $driver->id }}"><i
                                                             class="bi bi-pencil-square"></i></a>
-                                                    <a href="#" class="text-danger" title="Remove"><i
-                                                            class="bi bi-trash-fill"></i></a>
+                                                    <span class="btn btn-danger btn-sm remove-driver pointer" title="Remove"
+                                                        data-id="{{ $driver->id }}"
+                                                        data-dinfo="Driver {{ $driver->name }} with ID {{ $driver->id }}"><i
+                                                            class="bi bi-trash-fill"></i></span>
 
                                                 </td>
                                             </tr>
@@ -130,10 +135,12 @@
                                     <label class="form-label">Assigned Routes</label>
                                     <select id="assigned_bus_id" class="form-control" name="route_id">
                                         <option value="0">Select</option>
-                                        @if(isset($broutes))
-                                            @if(is_array($broutes) && count($broutes) > 0)
-                                                @foreach($broutes as $route)
-                                                    <option value="{{ $route->id }}">{{ $route->route_name }} [{{$route->route_source}}, {{$route->route_destination}}] </option>
+                                        @if (isset($broutes))
+                                            @if (is_array($broutes) && count($broutes) > 0)
+                                                @foreach ($broutes as $route)
+                                                    <option value="{{ $route->id }}">{{ $route->route_name }}
+                                                        [{{ $route->route_source }}, {{ $route->route_destination }}]
+                                                    </option>
                                                 @endforeach
                                             @endif
                                         @endif
@@ -163,7 +170,7 @@
     <!--begin::JavaScript-->
     <script>
         $(document).ready(function() {
-            $(".btn-default").click(function() {
+            $(".assign").click(function() {
 
                 $("#driver-name").val($(this).data("driver_name"));
                 $("#driver-id").val($(this).data("driver_id"));
@@ -181,6 +188,47 @@
 
                 //$("#modal-default").modal('hide');
             });
+            $(".remove-driver").on("click", function() {
+                driverId = $(this).data("id");
+                driverInfo = $(this).data("dinfo");
+
+                Swal.fire({
+                    title: "Are you sure?",
+                    //text: "Do you want to remove <strong>" + driverInfo + "</strong>?",
+                    html: `Do you want to remove <strong>${driverInfo}</strong>?`,
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes",
+                    cancelButtonText: "No"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $("#loading").css('visibility', 'visible');
+                        $.ajax({
+                            url: '/drivers/' + driverId,
+                            type: 'DELETE',
+                            data: {
+                                _token: "{{ csrf_token() }}"
+                            },
+                            success: function(response) {
+
+                                // Remove row from table (optional)
+                                $('#driver-row-' + driverId).remove();
+                                $("#loading").css('visibility', 'hidden');
+                                $('#driver-row-' + driverId).slideUp(400, function() {
+                                    $(this).remove();
+                                });
+                            },
+                            error: function(xhr) {
+                                alert('Something went wrong!');
+                                console.log(xhr.responseText);
+                                $("#loading").css('visibility', 'hidden');
+                            }
+                        });
+                    }
+                });
+
+            });
+
         });
 
 
@@ -204,6 +252,8 @@
             const formData = new FormData(form);
             const token = $('input[name="_token"]').val();
             const isValid = validateBootstrapForm('driver-assignroute');
+
+            // console.log(formData);
 
             if (isValid) {
                 $("#loading").css('visibility', 'visible');
@@ -232,10 +282,33 @@
                                 showConfirmButton: false,
                             });
 
+
+
+                            //add assign label
+                            let driverId = formData.get('driver_id');
+                            let routeId = formData.get('route_id');
+                            let routeText = $('#assigned_bus_id option:selected').text();
+
+                            let opt = `
+                                        <span class="custom-badge route assign-${driverId}"
+                                            data-name="${routeText}"
+                                            data-driver_id="${driverId}"
+                                            data-route_id="${routeId}">
+                                            ${routeText}
+                                            <i class="fas fa-times badge-close"></i>
+                                        </span>
+                                    `;
+
+                            $('#assign-area-' + driverId).append(opt);
+
                             form.reset();
+
+
+                            // alert("Assigned");
                         } else {
                             $("#loading").css('visibility', 'hidden');
                             alert(data.message);
+
                         }
                     },
                     error: function(xhr) {
@@ -251,6 +324,51 @@
             } else {
                 console.log('Form is not valid');
             }
+        });
+    </script>
+
+    <script>
+        //unassing
+        $(document).on('click', ".route", function() {
+
+            var driver_id = $(this).data('driver_id');
+            var route_name = $(this).data('name');
+            var span = $(this);
+
+
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You want to unassing route:  " + route_name,
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes",
+                cancelButtonText: "No"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $("#loading").css('visibility', 'visible');
+                    $.ajax({
+                        url: "/drivers/unassignroute",
+                        type: "POST",
+                        data: {
+                            _token: "{{ csrf_token() }}",
+                            route_name: route_name,
+                            driver_id: driver_id
+                        },
+                        success: function() {
+
+                            //$("#route-" + route_id).remove();
+                            $("#loading").css('visibility', 'hidden');
+                            $(span).slideUp(400, function() {
+                                $(this).remove();
+                            });
+                        }
+
+                    });
+                } else {
+                    $("#loading").css('visibility', 'hidden');
+
+                }
+            });
         });
     </script>
 @endsection

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Rotating Car Marker</title>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD_h4klMI1w_Jeueab7FBZ3TAQbc2OJPs0&libraries=marker"></script>
+    <style>
+      #map {
+        height: 100vh;
+        width: 100%;
+      }
+      .car-icon {
+        width: 40px;
+        height: 40px;
+        background: url('https://cdn-icons-png.flaticon.com/512/743/743007.png') no-repeat center;
+        background-size: contain;
+        transform-origin: center center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <script>
+      let map;
+      let carMarker;
+      let lastPosition;
+
+      function initMap() {
+        const start = { lat: 1.3521, lng: 103.8198 };
+
+        map = new google.maps.Map(document.getElementById("map"), {
+          zoom: 16,
+          center: start,
+        });
+
+        // Create custom car element
+        const carDiv = document.createElement("div");
+        carDiv.className = "car-icon";
+
+        // Use AdvancedMarkerElement
+        carMarker = new google.maps.marker.AdvancedMarkerElement({
+          position: start,
+          map: map,
+          content: carDiv,
+        });
+
+        lastPosition = new google.maps.LatLng(start.lat, start.lng);
+
+        simulateMovement();
+      }
+
+      function simulateMovement() {
+        const path = [
+          { lat: 1.3521, lng: 103.8198 },
+          { lat: 1.3525, lng: 103.8202 },
+          { lat: 1.3530, lng: 103.8210 },
+          { lat: 1.3535, lng: 103.8218 },
+        ];
+
+        let index = 0;
+        setInterval(() => {
+          if (index < path.length - 1) {
+            const nextLatLng = new google.maps.LatLng(path[index + 1]);
+            updateCarPosition(nextLatLng);
+            index++;
+          }
+        }, 2000);
+      }
+
+      function updateCarPosition(newLatLng) {
+        const heading = getBearing(lastPosition, newLatLng);
+
+        // Rotate the car icon
+        const carElement = carMarker.content;
+        carElement.style.transform = `rotate(${heading}deg)`;
+
+        carMarker.position = newLatLng;
+        lastPosition = newLatLng;
+      }
+
+      function getBearing(startLatLng, endLatLng) {
+        const lat1 = startLatLng.lat() * Math.PI / 180;
+        const lng1 = startLatLng.lng() * Math.PI / 180;
+        const lat2 = endLatLng.lat() * Math.PI / 180;
+        const lng2 = endLatLng.lng() * Math.PI / 180;
+
+        const dLng = lng2 - lng1;
+
+        const y = Math.sin(dLng) * Math.cos(lat2);
+        const x = Math.cos(lat1) * Math.sin(lat2) -
+                  Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+        const bearing = Math.atan2(y, x);
+
+        return (bearing * 180 / Math.PI + 360) % 360;
+      }
+
+      window.initMap = initMap;
+    </script>
+  </body>
+</html>

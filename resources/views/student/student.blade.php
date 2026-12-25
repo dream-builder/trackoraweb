@@ -107,12 +107,25 @@
                                     </div>
                                     <!--end::Col-->
 
+                                    <!-- School -->
+                                    <div class="col-md-6">
+                                        <label class="form-label">School</label>
+                                        <select class="form-select" name="school" required>
+                                            <option value="">Choose...</option>
+                                            @foreach ($schools as $school)
+                                                <option value="{{ $school->id }}">
+                                                    {{ $school->school_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+
 
                                     <!--begin::Col-->
                                     <div class="col-md-6">
                                         <label for="validationCustom05" class="form-label">Class</label>
-                                        <input type="text" class="form-control" id="validationCustom05" name="class"
-                                            required="">
+                                        <input type="text" class="form-control" id="validationCustom05"
+                                            name="class" required="">
                                         <div class="invalid-feedback">Please provide class information.</div>
                                     </div>
                                     <!--end::Col-->

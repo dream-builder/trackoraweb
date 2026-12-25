@@ -45,6 +45,32 @@
                         <a href="#" class="nav-link">
                             <i class="nav-icon bi bi-diagram-2-fill"></i>
                             <p>
+                                School Management
+                                <i class="nav-arrow bi bi-chevron-right"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a href="{{ route('school.create') }}" class="nav-link">
+                                    <i class="nav-icon bi bi-mortarboard-fill"></i>
+                                    <p>Add School</p>
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a href="{{ route('school.show') }}" class="nav-link">
+                                    <i class="nav-icon bi bi-mortarboard-fill"></i>
+                                    <p>Show All School</p>
+                                </a>
+                            </li>
+
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-user-graduate"></i>
+                            <p>
                                 Student Management
                                 <i class="nav-arrow bi bi-chevron-right"></i>
                             </p>
@@ -170,7 +196,7 @@
                             </p>
                         </a>
                         <ul class="nav nav-treeview">
-                            
+
                             <li class="nav-item">
                                 <a href="{{ route('route.show') }}" class="nav-link">
                                     <i class="nav-icon bi bi-circle"></i>
@@ -211,7 +237,7 @@
                 @endif
 
                 {{-- Role Management --}}
-                @if ($role_name == 'Admin')
+                {{-- @if ($role_name == 'Admin')
                     <li class="nav-item">
                         <a href="#" class="nav-link">
                             <i class="nav-icon bi bi-universal-access-circle"></i>
@@ -229,17 +255,17 @@
                             </li>
                         </ul>
                     </li>
-                @endif
+                @endif --}}
 
                 {{-- Settings --}}
-                @if ($role_name == 'Admin')
+                {{-- @if ($role_name == 'Admin')
                     <li class="nav-item">
                         <a href="./docs/introduction.html" class="nav-link">
                             <i class="nav-icon bi bi-gear-fill"></i>
                             <p>Setting</p>
                         </a>
                     </li>
-                @endif
+                @endif --}}
 
                 {{-- Demo --}}
                 @if ($role_name == 'Admin' || $role_name == 'Viewer')
@@ -259,12 +285,12 @@
                                 </a>
                             </li>
 
-                            <li class="nav-item">
+                            {{-- <li class="nav-item">
                                 <a href="{{ route('student.show') }}" class="nav-link">
                                     <i class="nav-icon bi bi-mortarboard-fill"></i>
                                     <p>Student</p>
                                 </a>
-                            </li>
+                            </li> --}}
 
 
                         </ul>

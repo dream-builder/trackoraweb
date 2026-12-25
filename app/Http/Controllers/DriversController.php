@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
+use App\Models\Driver;
 use Illuminate\Support\Facades\Hash;
 
 
@@ -20,7 +21,7 @@ class DriversController extends Controller
                     DATE_PART('year', AGE(d.dob::timestamp)) AS age,
                     STRING_AGG(br.route_name, ', ' ORDER BY br.route_name) AS routes
                 FROM drivers d
-                LEFT JOIN bus_route_driver_map brdm ON brdm.driver_id = d.id
+                LEFT JOIN driver_route_map brdm ON brdm.driver_id = d.id
                 LEFT JOIN bus_routes br ON br.id = brdm.route_id
                 GROUP BY
                     d.id,
@@ -176,8 +177,14 @@ class DriversController extends Controller
 
             try{
 
+                // OLD depricated
+                // DB::table('bus_route_driver_map')->insert([
+                //     'driver_id'    => $request->input('driver_id'),
+                //     'route_id'    => $request->input('route_id'),
+                //     'created_at'   => now()
+                // ]);
 
-                DB::table('bus_route_driver_map')->insert([
+                DB::table('driver_route_map')->insert([
                     'driver_id'    => $request->input('driver_id'),
                     'route_id'    => $request->input('route_id'),
                     'created_at'   => now()
@@ -192,6 +199,33 @@ class DriversController extends Controller
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Failed to save information: ' . $e->getMessage()
+                ], 500);
+            }
+
+    }
+
+     public function unassignroute(Request $request){
+
+            try{
+
+                $routeId = DB::table('bus_routes')
+                    ->where('route_name', $request->input('route_name'))
+                    ->value('id');
+
+               DB::table('driver_route_map')
+                    ->where('driver_id', $request->input('driver_id'))
+                    ->where('route_id', $routeId)
+                    ->delete();
+
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Route unassigned successfully!'
+                ]);
+
+            }catch (\Exception $e) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Failed to unassign route: ' . $e->getMessage()
                 ], 500);
             }
 
@@ -250,5 +284,96 @@ class DriversController extends Controller
         $bus_drivers = DB::select($sql);
 
         return view('driver.addnew',['bus_routes'=>$bus_routes, 'drivers'=> $bus_drivers]);
+    }
+
+    public function edit($id){
+        $sql = "select * from bus_routes";
+        $bus_routes = DB::select($sql);
+
+        $sql = "select * from license_type ORDER BY license_class ASC ";
+        $license = DB::select($sql);
+
+        $sql ="select * from drivers where id=".$id;
+        $bus_drivers = DB::select($sql);
+        return view('driver.edit',['bus_routes'=>$bus_routes, 'driver'=> $bus_drivers[0], 'license'=>$license]);
+    }
+
+
+     public function update(Request $request){
+
+       // var_dump($request);
+
+        $driver_id = $request->input('driver_id');
+
+        //echo var_dump($driver_id);
+        try{
+
+            DB::table('drivers')
+                ->where('id', $driver_id)
+                ->update([
+                    'license_no'   => $request->input('license_no'),
+                    'license_type' => $request->input('license_type'),
+                    'name'         => $request->input('driver_name'),
+                    'dob'          => $request->input('dob'),
+                    'gender'       => $request->input('gender'),
+                    'phone'        => $request->input('phone_number'),
+                    //'email'        => $request->input('email'),
+                    'address'      => $request->input('address'),
+                    'updated_at'   => now()
+            ]);
+
+            return response()->json([
+                        'status' => 'success',
+                        'message' => 'Information save successfully!'
+                ]);
+        }catch (\Exception $e) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Failed to save information: ' . $e->getMessage()
+                    ], 500);
+                }
+
+
+    }
+
+    public function delete(Request $request)
+    {
+        $driver = Driver::find($request->id);
+        $driverId = $request->id;
+
+        // Delete Driver
+        if (!$driver) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Driver not found.'
+            ], 404);
+        }
+
+        DB::transaction(function () use ($driverId) {
+
+            $userId = DB::table('driver_user_map')
+                        ->where('driver_id', $driverId)
+                        ->value('user_id');
+
+            if ($userId) {
+                DB::table('users')
+                    ->where('id', $userId)
+                    ->delete();
+            }
+
+            DB::table('driver_user_map')
+                ->where('driver_id', $driverId)
+                ->delete();
+
+            DB::table('drivers')
+                ->where('id', $driverId)
+                ->delete();
+        });
+
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Driver deleted successfully.'
+        ]);
     }
 }

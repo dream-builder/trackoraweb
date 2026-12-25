@@ -43,7 +43,8 @@
     {{-- Material Icon --}}
 
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
-
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
     <style>
         /* Full‑screen semi‑transparent black overlay */
@@ -94,11 +95,51 @@
         #loading {
             visibility: hidden;
         }
+
+        .pointer {
+            cursor: pointer;
+        }
+
+        .custom-badge {
+            position: relative;
+            display: inline-block;
+            background: #17a2b8;
+            color: #fff;
+            padding: 6px 22px 6px 10px;
+            border-radius: 5px;
+            font-size: 13px;
+            margin: 8px 12px 8px 0;
+        }
+
+        .badge-close {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            width: 17px;
+            height: 17px;
+            line-height: 17px;
+            text-align: center;
+            background: #dc3545;
+            color: #fff;
+            border-radius: 50%;
+            font-size: 10px;
+            cursor: pointer;
+        }
+
+        .badge-close:hover {
+            background: #bd2130;
+        }
     </style>
 
     @yield('style')
     <script src="https://code.jquery.com/jquery-3.6.0.min.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function ucfirst(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+    </script>
+
 </head>
 
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
@@ -111,7 +152,7 @@
                 <img src="{{ asset('images/school_bus_loading.gif') }}" alt="Loading spinner">
             </div>
             <div class="right">
-                Loading...
+                Processing ...
             </div>
         </div>
     </div>

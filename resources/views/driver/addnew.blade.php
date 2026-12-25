@@ -146,7 +146,7 @@
 
 
                                     <!--begin::Col-->
-                                    <div class="col-md-6">
+                                    {{-- <div class="col-md-6">
 
                                         <label for="validationCustom04" class="form-label">Route</label>
                                         <select class="form-select" id="validationCustom04" name="route"
@@ -160,7 +160,7 @@
 
                                         </select>
                                         <div class="invalid-feedback">Please select a route.</div>
-                                    </div>
+                                    </div> --}}
                                     <!--end::Col-->
                                 </div>
                                 <!--end::Row-->

@@ -83,6 +83,13 @@ class LiveController extends Controller
 
 
     public function update_bus_demo(){
-        return view('demo.bus');
+
+         $sql = "select * from bus_routes";
+        try{
+                    $result = DB::select($sql);
+                }catch(Exception $e){
+
+                }
+        return view('demo.bus',['routes'=> $result]);
     }
 }
